@@ -89,7 +89,7 @@ function mihiway_render_header(Lan $app, array $options = []): void {
     echo '<header class="' . htmlspecialchars(implode(' ', $headerClasses), ENT_QUOTES, 'UTF-8') . '">';
 
     if ($showLogo) {
-        echo '<img class="logo" src="' . htmlspecialchars(mihiway_icon_url('mihiway.png'), ENT_QUOTES, 'UTF-8') . '" alt="mihiway Logo" width="270" height="175">';
+        echo '<img class="logo" src="' . htmlspecialchars(mihiway_icon_url('mihiway.png'), ENT_QUOTES, 'UTF-8') . '" alt="mihiway Logo" width="1157" height="388">';
     }
 
     echo '<div class="top_controls">';

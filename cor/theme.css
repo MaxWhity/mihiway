@@ -434,7 +434,10 @@ body.homepage {
     right: 0;
     display: flex;
     align-items: center;
-    justify-content: center;
+    /* Always left-aligned, so the row lines up with the logo at every width and never jumps when it starts to overflow.
+    Centring is deliberately avoided: `center` pushes the first items into negative coordinates once the row is too wide,
+    where they are neither visible nor reachable by scrolling. */
+    justify-content: flex-start;
     gap: 14px;
     padding: 0 8px;
     overflow-x: visible;
@@ -478,10 +481,14 @@ body.homepage {
 
 .logo {
     display: block;
-    width: clamp(150px, 19vw, 270px);
+    /* Stays at full size for all common widths; the high floor means it only gives way
+    once the window is genuinely narrow, where the 700px rule below takes over anyway. */
+    width: clamp(173px, 14.3vw, 203px);
     height: auto;
     margin-left: 0;
-    margin-top: -30px;
+    /* Sized against the menu row, which is absolutely positioned below it:
+    8px header padding + 8px margin + 68px logo height = 84px, .site_menu starts at top: 89px. */
+    margin-top: 8px;
     background-color: transparent;
     background-repeat: no-repeat;
     background-position: center;
@@ -554,7 +561,17 @@ body.homepage {
     position: relative;
     display: inline-flex;
     flex-wrap: nowrap;
-    flex: 0 0 auto;
+    /* The menu labels cannot reflow (white-space: nowrap), so the search box
+       is the one element that gives up width when the row gets tight.
+       The floor below keeps the form above its own content width, so the button
+       never overflows the form and lands on top of the next menu item. */
+    flex: 0 1 auto;
+    /* The floor belongs here, not on the input. A min-width on the input is a
+       lower bound for the input itself, but the input still reports its clamp
+       width as what it needs, so the form's automatic minimum equalled its base
+       size and it could not give up a single pixel. With an explicit floor the
+       form shrinks from ~424px down to this value and the input follows inside. */
+    min-width: 190px;
     width: auto;
     max-width: none;
     align-items: center;
@@ -573,6 +590,10 @@ body.homepage {
     background-color: light-dark(#ffffff, dimgrey);
     color: light-dark(#000000, #f5f5f5);
     width: clamp(210px, 22vw, 380px);
+    /* Must be 0, not a pixel floor: any floor here is also what the input
+       demands from the form, which is what blocked the form from shrinking.
+       The form's own min-width keeps the field usable instead. */
+    min-width: 0;
     height: 40px;
     font-size: 16px;
 }
@@ -587,6 +608,8 @@ body.homepage {
 }
 
 .search-form button {
+    /* Keeps its label when the form shrinks; the input absorbs the loss alone. */
+    flex: 0 0 auto;
     height: 34px;
     font-size: 16px;
     color: light-dark(#fff, #f5f5f5);
@@ -702,7 +725,8 @@ html[data-theme="dark"] input[type="reset"] {
 @media (max-width: 1100px) {
     .logo {
         margin-left: 8px;
-        margin-top: 0;
+        /* 8px padding + 10px + 58px logo = 76px, menu row starts at top: 84px. */
+        margin-top: 10px;
     }
 
     .menu,
@@ -713,13 +737,14 @@ html[data-theme="dark"] input[type="reset"] {
         display: flex;
         flex-wrap: nowrap;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-start;
         left: 0;
         right: 0;
         top: 84px;
         gap: 10px;
         padding: 0 10px;
-        overflow-x: auto;
+        overflow-x: visible;
+        overflow-y: visible;
         transform: none;
     }
 
@@ -806,6 +831,8 @@ html[data-theme="dark"] input[type="reset"] {
 
     .search-form {
         gap: 6px;
+        /* Smaller font and button down here, so the floor can drop too. */
+        min-width: 150px;
     }
 
     .search-form input[name="search_query"] {
@@ -846,7 +873,9 @@ html[data-theme="dark"] input[type="reset"] {
     }
 
     .logo {
-        width: clamp(130px, 44vw, 190px);
+        width: clamp(98px, 33.1vw, 143px);
         margin-left: 6px;
+        /* 8px padding + 6px + 48px logo = 62px, menu row starts at top: 70px. */
+        margin-top: 6px;
     }
 }
