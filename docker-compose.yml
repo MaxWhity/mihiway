@@ -1,0 +1,54 @@
+services:
+  web:
+    build:
+      context: ./docker/php
+      args:
+        # Map the container's www-data onto your host user so files written to
+        # uploads/ stay editable outside the container.
+        UID: "${UID:-1000}"
+        GID: "${GID:-1000}"
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    volumes:
+      - .:/var/www/html
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: "${DB_NAME:?set it in .env - see .env.example}"
+      DB_USER: "${DB_USER:?set it in .env - see .env.example}"
+      DB_PASS: "${DB_PASS:?set it in .env - see .env.example}"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:10.11
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci
+    ports:
+      # Bound to loopback on purpose: a GUI client (DBeaver, TablePlus, ...) can reach it, the rest of the network cannot.
+      - "127.0.0.1:${DB_PORT_HOST:-3307}:3306"
+    environment:
+      MARIADB_DATABASE: "${DB_NAME:?set it in .env - see .env.example}"
+      MARIADB_USER: "${DB_USER:?set it in .env - see .env.example}"
+      MARIADB_PASSWORD: "${DB_PASS:?set it in .env - see .env.example}"
+      MARIADB_ROOT_PASSWORD: "${DB_ROOT_PASS:?set it in .env - see .env.example}"
+    volumes:
+      - db_data:/var/lib/mysql
+      # Runs in alphabetical order, on first start only.
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  # Catches every mail() call instead of sending it. Inbox: http://localhost:8025
+  # Loopback-bound: the inbox holds working password reset tokens.
+  mail:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+
+volumes:
+  db_data:

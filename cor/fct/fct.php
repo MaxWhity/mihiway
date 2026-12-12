@@ -2,20 +2,39 @@
 
 class Functions {
     private $mysqli;
-    private $DB_HOST = '127.0.0.1';
-    private $DB_USER = 'root';
-    private $DB_PASS = '';
-    private $DB_NAME = 'mihiway';
+    private $DB_HOST;
+    private $DB_PORT;
+    private $DB_USER;
+    private $DB_PASS;
+    private $DB_NAME;
 
 
     public function __construct() {
+        // Env vars come from docker-compose; the defaults keep a plain
+        // XAMPP/LAMPP install working without any configuration.
+        $this->DB_HOST = self::env('DB_HOST', '127.0.0.1');
+        $this->DB_PORT = (int) self::env('DB_PORT', '3306');
+        $this->DB_USER = self::env('DB_USER', 'root');
+        $this->DB_PASS = self::env('DB_PASS', '');
+        $this->DB_NAME = self::env('DB_NAME', 'mihiway');
+
         mysqli_report(MYSQLI_REPORT_OFF);
-        $this->mysqli = @new mysqli($this->DB_HOST, $this->DB_USER, $this->DB_PASS, $this->DB_NAME);
+        $this->mysqli = @new mysqli($this->DB_HOST, $this->DB_USER, $this->DB_PASS, $this->DB_NAME, $this->DB_PORT);
         if ($this->mysqli->connect_errno) {
             error_log('Connection failed: ' . $this->mysqli->connect_error);
             return;
         }
         $this->mysqli->set_charset("utf8mb4");
+    }
+
+    private static function env(string $key, string $default): string {
+        $value = getenv($key);
+        if ($value === false) {
+            $value = $_ENV[$key] ?? $_SERVER[$key] ?? false;
+        }
+
+        // An unset var falls back; an intentionally empty one (blank root password under XAMPP) is kept as it is.
+        return $value === false ? $default : (string) $value;
     }
 
     
@@ -29,6 +48,10 @@ class Functions {
 
     public function esc(string $value): string {
         return $this->mysqli->real_escape_string($value);
+    }
+
+    public function getLastInsertId(): int {
+        return (int) $this->mysqli->insert_id;
     }
 
     private function normalizePasswordForBlacklist(string $password): string {

@@ -2,3 +2,12 @@
 .idea
 .vscode
 .continuerulues/
+
+# Local environment
+.env
+
+# Uploaded media (keep the directories, not their contents)
+uploads/articles/*
+uploads/tmp/*
+!uploads/articles/.gitkeep
+!uploads/tmp/.gitkeep

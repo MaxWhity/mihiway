@@ -13,16 +13,28 @@ function mihiway_icons_prefix(string $rootPrefix): string {
     return mihiway_normalize_prefix($rootPrefix) . '../';
 }
 
-function mihiway_icon_url(string $fileName): string {
+function mihiway_project_root(): string {
     $scriptName = $_SERVER['SCRIPT_NAME'] ?? '/';
     $scriptName = str_replace('\\', '/', $scriptName);
     $projectRoot = preg_replace('~/cor(?:/.*)?$~', '', $scriptName);
 
-    if (!is_string($projectRoot) || $projectRoot === '') {
-        $projectRoot = '/';
+    if (!is_string($projectRoot)) {
+        $projectRoot = '';
     }
 
-    return $projectRoot . '/icons/' . ltrim($fileName, '/');
+    // '/mihiway' when served from a subdirectory (XAMPP), empty when the
+    // project is the document root (Docker). The trailing slash must go:
+    // '/' . '/icons/x.png' yields '//icons/x.png', which a browser reads as
+    // the protocol-relative URL http://icons/x.png and fails to load.
+    return rtrim($projectRoot, '/');
+}
+
+function mihiway_icon_url(string $fileName): string {
+    return mihiway_project_root() . '/icons/' . ltrim($fileName, '/');
+}
+
+function mihiway_upload_url(string $relativePath): string {
+    return mihiway_project_root() . '/uploads/' . ltrim($relativePath, '/');
 }
 
 function mihiway_handle_syslang_post(Lan $app): void {
@@ -193,6 +205,7 @@ function mihiway_render_footer(Lan $app, array $options = []): void {
     echo '<a href="' . htmlspecialchars($rootPrefix . 'privacy_policy.php', ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($app->getLan('privacy_policy'), ENT_QUOTES, 'UTF-8') . ' | </a>';
     echo '<a href="' . htmlspecialchars($rootPrefix . 'terms_of_service.php', ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($app->getLan('terms_of_service'), ENT_QUOTES, 'UTF-8') . ' | </a>';
     echo '<a href="' . htmlspecialchars($rootPrefix . 'imprint.php', ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($app->getLan('imprint'), ENT_QUOTES, 'UTF-8') . ' | </a>';
+    echo 'Version: 1.0 (Pre Alpha) </p>';
     echo '&copy; 2026 mihiway. All rights reserved.';
     echo '</p>';
     echo '</footer>';
