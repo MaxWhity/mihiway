@@ -18,10 +18,11 @@ checkout ever runs on credentials that are public in this repository.
 
 Service              | Address
 App                  | http://localhost:8080
+phpMyAdmin           | http://localhost:8081
 Mail inbox (Mailpit) | http://localhost:8025
 MariaDB              | `127.0.0.1:3307`, credentials from your `.env`
 
-The database and mail ports are bound to loopback, so neither is reachable from
+The database, phpMyAdmin and mail ports are bound to loopback, so none is reachable from
 the rest of your network. The app port is not that way you can open it from a
 phone on the same WLAN, but it also means `display_errors` output is visible
 there. Keep it off untrusted networks.

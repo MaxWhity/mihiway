@@ -43,6 +43,20 @@ services:
       retries: 20
       start_period: 30s
 
+  # Database UI at http://localhost:8081, log in with DB_USER/DB_PASS from .env
+  # (or root/DB_ROOT_PASS). Loopback-bound like the database itself.
+  phpmyadmin:
+    image: phpmyadmin:5
+    ports:
+      - "127.0.0.1:${PMA_PORT:-8081}:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: "3306"
+      UPLOAD_LIMIT: 40M
+    depends_on:
+      db:
+        condition: service_healthy
+
   # Catches every mail() call instead of sending it. Inbox: http://localhost:8025
   # Loopback-bound: the inbox holds working password reset tokens.
   mail:
