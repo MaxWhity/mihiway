@@ -348,6 +348,7 @@ $pageTitle = $step === 'password' ? $forgotPassword->getLan('reset_pass') : $for
 <!DOCTYPE html>
 <html>
     <head>
+        <?php mihiway_render_favicon(); ?>
         <title>
             <?php
             echo $pageTitle;

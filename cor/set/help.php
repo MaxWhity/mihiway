@@ -15,6 +15,7 @@ header('Expires: 0');
 <!DOCTYPE html>
 <html>
 	<head>
+		<?php mihiway_render_favicon(); ?>
 		<script src="../theme.js"></script>
 		<link rel="stylesheet" href="../theme.css">
 	</head>

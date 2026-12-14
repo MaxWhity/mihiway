@@ -37,6 +37,13 @@ function mihiway_upload_url(string $relativePath): string {
     return mihiway_project_root() . '/uploads/' . ltrim($relativePath, '/');
 }
 
+// Belongs inside <head>. The URL is absolute from the project root,
+// so the same call works no matter how deep the page sits in the tree.
+function mihiway_render_favicon(): void {
+    $url = htmlspecialchars(mihiway_icon_url('mihiway.ico'), ENT_QUOTES, 'UTF-8');
+    echo '<link rel="icon" href="' . $url . '" sizes="any">';
+}
+
 function mihiway_handle_syslang_post(Lan $app): void {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_POST['syslang'])) {
         return;

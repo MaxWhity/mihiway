@@ -49,6 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['username'], $_POST['p
 <!DOCTYPE html>
 <html>
     <head>
+        <?php mihiway_render_favicon(); ?>
         <script src="../theme.js"></script>
         <link rel="stylesheet" href="../theme.css">
         <link rel="stylesheet" href="login.css">

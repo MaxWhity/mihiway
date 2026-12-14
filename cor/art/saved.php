@@ -19,6 +19,7 @@ mihiway_handle_syslang_post($saved);
 <!DOCTYPE html>
 <html>
 	<head>
+		<?php mihiway_render_favicon(); ?>
 		<script src="../theme.js"></script>
 		<link rel="stylesheet" href="../theme.css">
 	</head>
